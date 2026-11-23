@@ -10,6 +10,7 @@
     "scripts": {
       "db:up": "docker compose up -d",
       "db:down": "docker compose down",
-      "db:logs": "docker compose logs -f"
+      "db:logs": "docker compose logs -f",
+      "dev:api": "pnpm --filter api start:dev"
     }
   }
