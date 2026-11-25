@@ -15,7 +15,8 @@
     "prisma:generate": "pnpm --filter api exec dotenv -e ../../.env -- prisma generate",
     "db:migrate": "pnpm --filter api exec dotenv -e ../../.env -- prisma migrate dev",
     "db:seed": "pnpm --filter api exec dotenv -e ../../.env -- prisma db seed",
-    "db:studio": "pnpm --filter api exec dotenv -e ../../.env -- prisma studio"
+    "db:studio": "pnpm --filter api exec dotenv -e ../../.env -- prisma studio",
+    "dev:web": "pnpm --filter web dev"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
