@@ -1,28 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
+import { LocationForm } from '../components/LocationForm';
+import { typeLabels } from '../locationTypes';
+import type { LocationRow, Zone } from '../locationTypes';
 
-type Zone = { code: string; name: string };
-type Location = {
-  id: string;
-  code: string;
-  type: string;
-  zone: Zone;
-  aisle: string | null;
-  bay: string | null;
-  level: string | null;
-  isActive: boolean;
-};
-type Result = { data: Location[]; total: number; page: number; pageSize: number };
+type Result = { data: LocationRow[]; total: number; page: number; pageSize: number };
 
 const PAGE_SIZE = 15;
-
-const typeLabels: Record<string, string> = {
-  RECEIVING_DOCK: 'Receiving dock',
-  RESERVE: 'Reserve',
-  PICK_FACE: 'Pick face',
-  PACK_STATION: 'Pack station',
-  SHIPPING_DOCK: 'Shipping dock',
-  QUARANTINE: 'Quarantine',
-};
 
 export function Locations() {
   const [zones, setZones] = useState<Zone[]>([]);
@@ -33,6 +17,10 @@ export function Locations() {
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const [editing, setEditing] = useState<LocationRow | 'new' | null>(null);
+
+  const closeForm = useCallback(() => setEditing(null), []);
 
   useEffect(() => {
     fetch('/api/locations/zones')
@@ -70,7 +58,7 @@ export function Locations() {
     return () => {
       cancelled = true;
     };
-  }, [search, zone, type, page]);
+  }, [search, zone, type, page, refresh]);
 
   const total = result?.total ?? 0;
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -119,6 +107,10 @@ export function Locations() {
             </option>
           ))}
         </select>
+        <div className="spacer" />
+        <button className="btn btn-primary" onClick={() => setEditing('new')}>
+          <Plus size={14} /> New location
+        </button>
       </div>
 
       <div className="table-card">
@@ -133,19 +125,20 @@ export function Locations() {
                 <th>Bay</th>
                 <th>Level</th>
                 <th>Status</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
               {error && (
                 <tr>
-                  <td className="empty" colSpan={7}>
+                  <td className="empty" colSpan={8}>
                     Could not load locations. Is the API running?
                   </td>
                 </tr>
               )}
               {!error && result && result.data.length === 0 && (
                 <tr>
-                  <td className="empty" colSpan={7}>
+                  <td className="empty" colSpan={8}>
                     No locations match your filters.
                   </td>
                 </tr>
@@ -163,6 +156,11 @@ export function Locations() {
                       <span className={l.isActive ? 'badge ok' : 'badge bad'}>
                         {l.isActive ? 'Active' : 'Inactive'}
                       </span>
+                    </td>
+                    <td>
+                      <button className="btn btn-sm" onClick={() => setEditing(l)}>
+                        Edit
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -183,6 +181,19 @@ export function Locations() {
           </div>
         </div>
       </div>
+
+      {editing && (
+        <LocationForm
+          key={editing === 'new' ? 'new' : editing.id}
+          zones={zones}
+          location={editing === 'new' ? null : editing}
+          onClose={closeForm}
+          onSaved={() => {
+            setEditing(null);
+            setRefresh((n) => n + 1);
+          }}
+        />
+      )}
     </>
   );
 }
