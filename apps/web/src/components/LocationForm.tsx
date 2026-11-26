@@ -1,3 +1,4 @@
+import { apiFetch } from '../api';
 import { useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { X } from 'lucide-react';
@@ -69,7 +70,7 @@ export function LocationForm({ zones, location, onClose, onSaved }: Props) {
 
     const url = location ? `/api/locations/${location.id}` : '/api/locations';
     try {
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method: location ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

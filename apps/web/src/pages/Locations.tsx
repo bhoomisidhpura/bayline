@@ -1,3 +1,4 @@
+import { apiFetch } from '../api';
 import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { LocationForm } from '../components/LocationForm';
@@ -23,7 +24,7 @@ export function Locations() {
   const closeForm = useCallback(() => setEditing(null), []);
 
   useEffect(() => {
-    fetch('/api/locations/zones')
+    apiFetch('/api/locations/zones')
       .then((r) => r.json())
       .then(setZones)
       .catch(() => setError(true));
@@ -45,7 +46,7 @@ export function Locations() {
     if (zone) params.set('zone', zone);
     if (type) params.set('type', type);
 
-    fetch(`/api/locations?${params}`)
+    apiFetch(`/api/locations?${params}`)
       .then((r) => r.json())
       .then((data) => {
         if (!cancelled) {

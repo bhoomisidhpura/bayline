@@ -1,8 +1,12 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { ChevronDown, Search } from 'lucide-react';
+import { ChevronDown, LogOut, Search } from 'lucide-react';
+import { useAuth } from '../auth/context';
 import { navGroups } from '../nav';
 
 export function Layout() {
+  const { user, logout } = useAuth();
+  const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`.toUpperCase();
+
   return (
     <div className="app">
       <aside className="sidebar">
@@ -42,7 +46,20 @@ export function Layout() {
             <input placeholder="Search items, LPNs, locations, orders…" />
           </label>
           <div className="spacer" />
-          <div className="avatar">DU</div>
+          <div className="user-chip">
+            <div className="avatar" title={user?.email}>
+              {initials}
+            </div>
+            <div className="user-meta">
+              <span>
+                {user?.firstName} {user?.lastName}
+              </span>
+              <span className="muted">{user?.roles.join(', ')}</span>
+            </div>
+            <button className="icon-btn" onClick={logout} aria-label="Sign out" title="Sign out">
+              <LogOut size={16} />
+            </button>
+          </div>
         </header>
         <main className="content">
           <Outlet />

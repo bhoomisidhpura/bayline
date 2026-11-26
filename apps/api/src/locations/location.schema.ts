@@ -1,4 +1,3 @@
-import { BadRequestException } from '@nestjs/common';
 import { LocationType } from '@prisma/client';
 import { z } from 'zod';
 
@@ -33,14 +32,3 @@ export const updateLocationSchema = createLocationSchema
 
 export type CreateLocationInput = z.output<typeof createLocationSchema>;
 export type UpdateLocationInput = z.output<typeof updateLocationSchema>;
-
-export function parseOrThrow<S extends z.ZodTypeAny>(schema: S, data: unknown): z.output<S> {
-  const result = schema.safeParse(data);
-  if (!result.success) {
-    throw new BadRequestException({
-      message: 'Validation failed',
-      errors: result.error.flatten().fieldErrors,
-    });
-  }
-  return result.data;
-}

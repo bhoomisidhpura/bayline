@@ -1,13 +1,20 @@
 import { Route, Routes } from 'react-router-dom';
+import { useAuth } from './auth/context';
 import { Layout } from './components/Layout';
 import { Dashboard } from './pages/Dashboard';
 import { Locations } from './pages/Locations';
+import { Login } from './pages/Login';
 import { ComingSoon } from './pages/ComingSoon';
 import { navGroups } from './nav';
 
 const built = ['/', '/config/warehouse'];
 
 export default function App() {
+  const { user, loading } = useAuth();
+
+  if (loading) return <div className="boot">Loading…</div>;
+  if (!user) return <Login />;
+
   const items = navGroups.flatMap((g) => g.items).filter((i) => !built.includes(i.path));
 
   return (
