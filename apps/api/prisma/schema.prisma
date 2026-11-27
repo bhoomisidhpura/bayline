@@ -33,13 +33,16 @@ model Tenant {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  users      User[]
-  roles      Role[]
-  warehouses Warehouse[]
-  zones      Zone[]
-  locations  Location[]
-  items       Item[]
-  itemBarcodes ItemBarcode[]
+  users              User[]
+  roles              Role[]
+  warehouses         Warehouse[]
+  zones              Zone[]
+  locations          Location[]
+  items              Item[]
+  itemBarcodes       ItemBarcode[]
+  reasonCodes        ReasonCode[]
+  inventoryBalances  InventoryBalance[]
+  inventoryMovements InventoryMovement[]
 
   @@map("tenants")
 }
@@ -55,8 +58,9 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  tenant Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  roles  UserRole[]
+  tenant             Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  roles              UserRole[]
+  inventoryMovements InventoryMovement[]
 
   @@unique([tenantId, email])
   @@index([tenantId])
@@ -157,11 +161,16 @@ model Location {
   warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
   zone      Zone      @relation(fields: [zoneId], references: [id], onDelete: Cascade)
 
+  movementsFrom     InventoryMovement[] @relation("MovementFrom")
+  movementsTo       InventoryMovement[] @relation("MovementTo")
+  inventoryBalances InventoryBalance[]
+
   @@unique([warehouseId, code])
   @@index([tenantId])
   @@index([zoneId])
   @@map("locations")
 }
+
 model Item {
   id              String   @id @default(uuid()) @db.Uuid
   tenantId        String   @map("tenant_id") @db.Uuid
@@ -179,9 +188,11 @@ model Item {
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
-  tenant   Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  uoms     ItemUom[]
-  barcodes ItemBarcode[]
+  tenant             Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  uoms               ItemUom[]
+  barcodes           ItemBarcode[]
+  inventoryBalances  InventoryBalance[]
+  inventoryMovements InventoryMovement[]
 
   @@unique([tenantId, sku])
   @@index([tenantId])
@@ -213,4 +224,79 @@ model ItemBarcode {
   @@unique([tenantId, barcode])
   @@index([itemId])
   @@map("item_barcodes")
+}
+
+enum InventoryStatus {
+  AVAILABLE
+  HOLD
+  DAMAGED
+  QUARANTINE
+}
+
+enum MovementType {
+  ADJUSTMENT
+  MOVE
+  STATUS_CHANGE
+}
+
+model ReasonCode {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  code        String
+  description String
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, code])
+  @@map("reason_codes")
+}
+
+model InventoryBalance {
+  id         String          @id @default(uuid()) @db.Uuid
+  tenantId   String          @map("tenant_id") @db.Uuid
+  stockKey   String          @map("stock_key")
+  locationId String          @map("location_id") @db.Uuid
+  itemId     String          @map("item_id") @db.Uuid
+  lot        String          @default("")
+  status     InventoryStatus @default(AVAILABLE)
+  quantity   Int
+  updatedAt  DateTime        @updatedAt @map("updated_at")
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  location Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  item     Item     @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, stockKey])
+  @@index([tenantId, itemId])
+  @@index([tenantId, locationId])
+  @@map("inventory_balances")
+}
+
+model InventoryMovement {
+  id             String           @id @default(uuid()) @db.Uuid
+  tenantId       String           @map("tenant_id") @db.Uuid
+  type           MovementType
+  itemId         String           @map("item_id") @db.Uuid
+  lot            String           @default("")
+  quantity       Int
+  fromLocationId String?          @map("from_location_id") @db.Uuid
+  fromStatus     InventoryStatus? @map("from_status")
+  toLocationId   String?          @map("to_location_id") @db.Uuid
+  toStatus       InventoryStatus? @map("to_status")
+  reasonCode     String?          @map("reason_code")
+  note           String?
+  userId         String           @map("user_id") @db.Uuid
+  createdAt      DateTime         @default(now()) @map("created_at")
+
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  item         Item      @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  fromLocation Location? @relation("MovementFrom", fields: [fromLocationId], references: [id], onDelete: Restrict)
+  toLocation   Location? @relation("MovementTo", fields: [toLocationId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, itemId])
+  @@index([tenantId, createdAt])
+  @@map("inventory_movements")
 }
