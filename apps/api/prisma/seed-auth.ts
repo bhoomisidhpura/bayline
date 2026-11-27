@@ -11,10 +11,12 @@ const rolePermissions: Record<string, string[]> = {
     'orders:read',
     'orders:write',
     'tasks:manage',
+    'items:read',
+    'items:write',
     'locations:read',
   ],
-  Operator: ['tasks:execute', 'inventory:read', 'locations:read'],
-  Viewer: ['inventory:read', 'orders:read', 'locations:read'],
+  Operator: ['tasks:execute', 'inventory:read', 'locations:read', 'items:read'],
+  Viewer: ['inventory:read', 'orders:read', 'locations:read', 'items:read'],
 };
 
 const users = [

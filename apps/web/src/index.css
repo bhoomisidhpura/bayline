@@ -516,3 +516,37 @@ body {
   color: var(--muted);
   font-size: 12px;
 }
+
+/* Items */
+.modal-wide {
+  width: min(680px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.form-cols-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.repeat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  margin-right: 4px;
+  border-radius: 6px;
+  background: rgba(142, 197, 255, 0.35);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+textarea.field {
+  resize: vertical;
+  font: inherit;
+}

@@ -38,6 +38,8 @@ model Tenant {
   warehouses Warehouse[]
   zones      Zone[]
   locations  Location[]
+  items       Item[]
+  itemBarcodes ItemBarcode[]
 
   @@map("tenants")
 }
@@ -159,4 +161,56 @@ model Location {
   @@index([tenantId])
   @@index([zoneId])
   @@map("locations")
+}
+model Item {
+  id              String   @id @default(uuid()) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid
+  sku             String
+  name            String
+  description     String?
+  baseUom         String   @default("EA") @map("base_uom")
+  isLotTracked    Boolean  @default(false) @map("is_lot_tracked")
+  isSerialTracked Boolean  @default(false) @map("is_serial_tracked")
+  weightKg        Decimal? @map("weight_kg") @db.Decimal(10, 3)
+  lengthCm        Decimal? @map("length_cm") @db.Decimal(10, 2)
+  widthCm         Decimal? @map("width_cm") @db.Decimal(10, 2)
+  heightCm        Decimal? @map("height_cm") @db.Decimal(10, 2)
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  tenant   Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  uoms     ItemUom[]
+  barcodes ItemBarcode[]
+
+  @@unique([tenantId, sku])
+  @@index([tenantId])
+  @@map("items")
+}
+
+model ItemUom {
+  id       String @id @default(uuid()) @db.Uuid
+  itemId   String @map("item_id") @db.Uuid
+  code     String
+  quantity Int
+
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, code])
+  @@map("item_uoms")
+}
+
+model ItemBarcode {
+  id       String @id @default(uuid()) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  itemId   String @map("item_id") @db.Uuid
+  barcode  String
+  uomCode  String @map("uom_code")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  item   Item   @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, barcode])
+  @@index([itemId])
+  @@map("item_barcodes")
 }
