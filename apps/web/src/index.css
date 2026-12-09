@@ -776,3 +776,27 @@ textarea.field {
   align-items: center;
   margin-bottom: 4px;
 }
+
+/* Picking */
+.kanban {
+  grid-template-columns: repeat(7, minmax(190px, 1fr));
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stop {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--espresso);
+  color: var(--cream);
+  font-size: 12px;
+  font-weight: 600;
+}

@@ -403,14 +403,19 @@ model Task {
   createdAt           DateTime        @default(now()) @map("created_at")
   updatedAt           DateTime        @updatedAt @map("updated_at")
 
-  tenant            Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  item              Item      @relation(fields: [itemId], references: [id], onDelete: Restrict)
-  fromLocation      Location  @relation("TaskFrom", fields: [fromLocationId], references: [id], onDelete: Restrict)
-  suggestedLocation Location? @relation("TaskSuggested", fields: [suggestedLocationId], references: [id], onDelete: Restrict)
-  completedLocation Location? @relation("TaskCompleted", fields: [completedLocationId], references: [id], onDelete: Restrict)
-  completedBy       User?     @relation("TaskCompletedBy", fields: [completedById], references: [id], onDelete: Restrict)
+  tenant            Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  item              Item            @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  fromLocation      Location        @relation("TaskFrom", fields: [fromLocationId], references: [id], onDelete: Restrict)
+  suggestedLocation Location?       @relation("TaskSuggested", fields: [suggestedLocationId], references: [id], onDelete: Restrict)
+  completedLocation Location?       @relation("TaskCompleted", fields: [completedLocationId], references: [id], onDelete: Restrict)
+  completedBy       User?           @relation("TaskCompletedBy", fields: [completedById], references: [id], onDelete: Restrict)
+  salesOrderId      String?         @map("sales_order_id") @db.Uuid
+  orderLineId       String?         @map("order_line_id") @db.Uuid
+  salesOrder        SalesOrder?     @relation(fields: [salesOrderId], references: [id], onDelete: Restrict)
+  orderLine         SalesOrderLine? @relation(fields: [orderLineId], references: [id], onDelete: Restrict)
 
   @@index([tenantId, type, status])
+  @@index([salesOrderId])
   @@map("tasks")
 }
 
@@ -419,6 +424,7 @@ enum OrderStatus {
   ALLOCATED
   RELEASED
   PICKING
+  PICKED
   PACKED
   SHIPPED
   CANCELLED
@@ -452,6 +458,7 @@ model SalesOrder {
   tenant   Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   customer Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
   lines    SalesOrderLine[]
+  tasks    Task[]
 
   @@unique([tenantId, number])
   @@index([tenantId, status])
@@ -468,6 +475,7 @@ model SalesOrderLine {
   salesOrder  SalesOrder   @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
   item        Item         @relation(fields: [itemId], references: [id], onDelete: Restrict)
   allocations Allocation[]
+  tasks       Task[]
 
   @@unique([salesOrderId, itemId])
   @@map("sales_order_lines")

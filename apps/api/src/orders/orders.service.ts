@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { OrderStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { cancelPickTasks, createPickTasks } from '../picking/pick-tasks.js';
 import type { CreateOrderInput } from './orders.schema.js';
 
 export type OrderQuery = {
@@ -338,9 +339,13 @@ export class OrdersService {
   }
 
   async release(tenantId: string, id: string) {
-    const changed = await this.prisma.salesOrder.updateMany({
-      where: { id, tenantId, status: OrderStatus.ALLOCATED },
-      data: { status: OrderStatus.RELEASED },
+    const changed = await this.prisma.$transaction(async (tx) => {
+      const r = await tx.salesOrder.updateMany({
+        where: { id, tenantId, status: OrderStatus.ALLOCATED },
+        data: { status: OrderStatus.RELEASED },
+      });
+      if (r.count > 0) await createPickTasks(tx, tenantId, id);
+      return r;
     });
     if (changed.count === 0) {
       const exists = await this.prisma.salesOrder.findFirst({ where: { id, tenantId }, select: { id: true } });
@@ -378,6 +383,7 @@ export class OrdersService {
             WHERE id = ${a.balanceId}::uuid`;
         }
         await tx.allocation.deleteMany({ where: { orderLine: { salesOrderId: id } } });
+        await cancelPickTasks(tx, id);
         await tx.salesOrderLine.updateMany({ where: { salesOrderId: id }, data: { allocatedQty: 0 } });
         await tx.salesOrder.update({ where: { id }, data: { status: OrderStatus.CANCELLED } });
 

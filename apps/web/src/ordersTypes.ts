@@ -3,6 +3,7 @@ export type OrderStatus =
   | 'ALLOCATED'
   | 'RELEASED'
   | 'PICKING'
+  | 'PICKED'
   | 'PACKED'
   | 'SHIPPED'
   | 'CANCELLED';
@@ -12,6 +13,7 @@ export const orderStatusLabels: Record<OrderStatus, string> = {
   ALLOCATED: 'Allocated',
   RELEASED: 'Released',
   PICKING: 'Picking',
+  PICKED: 'Picked',
   PACKED: 'Packed',
   SHIPPED: 'Shipped',
   CANCELLED: 'Cancelled',
@@ -22,12 +24,21 @@ export const orderStatusBadge: Record<OrderStatus, string> = {
   ALLOCATED: 'ok',
   RELEASED: 'ok',
   PICKING: 'warn',
+  PICKED: 'ok',
   PACKED: 'warn',
   SHIPPED: 'ok',
   CANCELLED: 'bad',
 };
 
-export const boardColumns: OrderStatus[] = ['NEW', 'ALLOCATED', 'RELEASED', 'PICKING', 'PACKED', 'SHIPPED'];
+export const boardColumns: OrderStatus[] = [
+  'NEW',
+  'ALLOCATED',
+  'RELEASED',
+  'PICKING',
+  'PICKED',
+  'PACKED',
+  'SHIPPED',
+];
 
 export type OrderSummary = {
   id: string;
