@@ -46,6 +46,9 @@ model Tenant {
   suppliers          Supplier[]
   purchaseOrders     PurchaseOrder[]
   tasks              Task[]
+  customers          Customer[]
+  salesOrders        SalesOrder[]
+  allocations        Allocation[]
 
   @@map("tenants")
 }
@@ -202,6 +205,7 @@ model Item {
   inventoryMovements InventoryMovement[]
   purchaseOrderLines PurchaseOrderLine[]
   tasks              Task[]
+  orderLines         SalesOrderLine[]
 
   @@unique([tenantId, sku])
   @@index([tenantId])
@@ -274,9 +278,11 @@ model InventoryBalance {
   quantity   Int
   updatedAt  DateTime        @updatedAt @map("updated_at")
 
-  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  location Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
-  item     Item     @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  tenant            Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  location          Location     @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  item              Item         @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  allocatedQuantity Int          @default(0) @map("allocated_quantity")
+  allocations       Allocation[]
 
   @@unique([tenantId, stockKey])
   @@index([tenantId, itemId])
@@ -406,4 +412,80 @@ model Task {
 
   @@index([tenantId, type, status])
   @@map("tasks")
+}
+
+enum OrderStatus {
+  NEW
+  ALLOCATED
+  RELEASED
+  PICKING
+  PACKED
+  SHIPPED
+  CANCELLED
+}
+
+model Customer {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  code      String
+  name      String
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  tenant Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  orders SalesOrder[]
+
+  @@unique([tenantId, code])
+  @@map("customers")
+}
+
+model SalesOrder {
+  id         String      @id @default(uuid()) @db.Uuid
+  tenantId   String      @map("tenant_id") @db.Uuid
+  number     String
+  customerId String      @map("customer_id") @db.Uuid
+  status     OrderStatus @default(NEW)
+  dueDate    DateTime?   @map("due_date") @db.Date
+  createdAt  DateTime    @default(now()) @map("created_at")
+  updatedAt  DateTime    @updatedAt @map("updated_at")
+
+  tenant   Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  lines    SalesOrderLine[]
+
+  @@unique([tenantId, number])
+  @@index([tenantId, status])
+  @@map("sales_orders")
+}
+
+model SalesOrderLine {
+  id           String @id @default(uuid()) @db.Uuid
+  salesOrderId String @map("sales_order_id") @db.Uuid
+  itemId       String @map("item_id") @db.Uuid
+  orderedQty   Int    @map("ordered_qty")
+  allocatedQty Int    @default(0) @map("allocated_qty")
+
+  salesOrder  SalesOrder   @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
+  item        Item         @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  allocations Allocation[]
+
+  @@unique([salesOrderId, itemId])
+  @@map("sales_order_lines")
+}
+
+model Allocation {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  orderLineId String   @map("order_line_id") @db.Uuid
+  balanceId   String   @map("balance_id") @db.Uuid
+  quantity    Int
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  tenant    Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  orderLine SalesOrderLine   @relation(fields: [orderLineId], references: [id], onDelete: Cascade)
+  balance   InventoryBalance @relation(fields: [balanceId], references: [id], onDelete: Restrict)
+
+  @@unique([orderLineId, balanceId])
+  @@index([balanceId])
+  @@map("allocations")
 }

@@ -711,3 +711,68 @@ textarea.field {
 .link-btn:hover {
   color: var(--espresso);
 }
+
+/* Orders */
+.notice.warn {
+  border-color: var(--warning);
+  background: rgba(201, 138, 43, 0.14);
+}
+
+.kcard.clickable {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--espresso);
+  cursor: pointer;
+}
+
+.kcard.clickable:hover,
+.kcard.active {
+  border-color: var(--blue);
+}
+
+.kcard.active {
+  box-shadow: 0 0 0 3px rgba(142, 197, 255, 0.45);
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(59, 36, 24, 0.35);
+  display: flex;
+  justify-content: flex-end;
+  z-index: 50;
+}
+
+.drawer {
+  width: min(560px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  padding: 20px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: -12px 0 32px rgba(59, 36, 24, 0.2);
+}
+
+.drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.order-row {
+  display: grid;
+  grid-template-columns: 1fr 110px auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 4px;
+}

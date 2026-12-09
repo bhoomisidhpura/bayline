@@ -5,6 +5,7 @@ import { HealthController } from './health/health.controller.js';
 import { InventoryModule } from './inventory/inventory.module.js';
 import { ItemsModule } from './items/items.module.js';
 import { LocationsModule } from './locations/locations.module.js';
+import { OrdersModule } from './orders/orders.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { PutawayModule } from './putaway/putaway.module.js';
 import { ReceivingModule } from './receiving/receiving.module.js';
@@ -22,6 +23,7 @@ import { ReceivingModule } from './receiving/receiving.module.js';
     InventoryModule,
     ReceivingModule,
     PutawayModule,
+    OrdersModule,
   ],
   controllers: [HealthController],
 })

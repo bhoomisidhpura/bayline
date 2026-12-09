@@ -101,11 +101,11 @@ export class InventoryService {
           SET quantity = quantity - ${m.quantity}::int, updated_at = now()
           WHERE tenant_id = ${m.tenantId}::uuid
             AND stock_key = ${op.key}
-            AND quantity >= ${m.quantity}::int`;
+            AND quantity - allocated_quantity >= ${m.quantity}::int`;
         if (changed === 0) {
           throw new ConflictException({
             message: 'Not enough stock',
-            errors: { quantity: ['Not enough stock at that location'] },
+            errors: { quantity: ['Not enough free stock at that location (stock reserved for orders cannot be moved)'] },
           });
         }
       } else {
