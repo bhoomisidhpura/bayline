@@ -681,3 +681,33 @@ textarea.field {
   min-width: 0;
   width: 100%;
 }
+
+/* Putaway */
+.task.done {
+  opacity: 0.7;
+}
+
+.chip-warn {
+  background: rgba(201, 138, 43, 0.2);
+  border-color: var(--warning);
+}
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font: inherit;
+  color: var(--muted);
+  text-decoration: underline;
+  text-align: left;
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  color: var(--espresso);
+}

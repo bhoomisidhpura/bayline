@@ -11,6 +11,7 @@ const rolePermissions: Record<string, string[]> = {
     'orders:read',
     'orders:write',
     'tasks:manage',
+    'tasks:execute',
     'locations:read',
     'items:read',
     'items:write',

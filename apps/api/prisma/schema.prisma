@@ -45,6 +45,7 @@ model Tenant {
   inventoryMovements InventoryMovement[]
   suppliers          Supplier[]
   purchaseOrders     PurchaseOrder[]
+  tasks              Task[]
 
   @@map("tenants")
 }
@@ -63,6 +64,7 @@ model User {
   tenant             Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   roles              UserRole[]
   inventoryMovements InventoryMovement[]
+  tasksCompleted     Task[]              @relation("TaskCompletedBy")
 
   @@unique([tenantId, email])
   @@index([tenantId])
@@ -166,6 +168,9 @@ model Location {
   movementsFrom     InventoryMovement[] @relation("MovementFrom")
   movementsTo       InventoryMovement[] @relation("MovementTo")
   inventoryBalances InventoryBalance[]
+  tasksFrom         Task[]              @relation("TaskFrom")
+  tasksSuggested    Task[]              @relation("TaskSuggested")
+  tasksCompleted    Task[]              @relation("TaskCompleted")
 
   @@unique([warehouseId, code])
   @@index([tenantId])
@@ -196,6 +201,7 @@ model Item {
   inventoryBalances  InventoryBalance[]
   inventoryMovements InventoryMovement[]
   purchaseOrderLines PurchaseOrderLine[]
+  tasks              Task[]
 
   @@unique([tenantId, sku])
   @@index([tenantId])
@@ -359,4 +365,45 @@ model PurchaseOrderLine {
 
   @@unique([purchaseOrderId, itemId])
   @@map("purchase_order_lines")
+}
+
+enum TaskType {
+  PUTAWAY
+  PICK
+}
+
+enum TaskStatus {
+  OPEN
+  DONE
+  CANCELLED
+}
+
+model Task {
+  id                  String          @id @default(uuid()) @db.Uuid
+  tenantId            String          @map("tenant_id") @db.Uuid
+  number              Int             @unique @default(autoincrement())
+  type                TaskType
+  status              TaskStatus      @default(OPEN)
+  itemId              String          @map("item_id") @db.Uuid
+  lot                 String          @default("")
+  stockStatus         InventoryStatus @default(AVAILABLE) @map("stock_status")
+  plannedQuantity     Int             @map("planned_quantity")
+  quantity            Int
+  fromLocationId      String          @map("from_location_id") @db.Uuid
+  suggestedLocationId String?         @map("suggested_location_id") @db.Uuid
+  completedLocationId String?         @map("completed_location_id") @db.Uuid
+  completedById       String?         @map("completed_by_id") @db.Uuid
+  completedAt         DateTime?       @map("completed_at")
+  createdAt           DateTime        @default(now()) @map("created_at")
+  updatedAt           DateTime        @updatedAt @map("updated_at")
+
+  tenant            Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  item              Item      @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  fromLocation      Location  @relation("TaskFrom", fields: [fromLocationId], references: [id], onDelete: Restrict)
+  suggestedLocation Location? @relation("TaskSuggested", fields: [suggestedLocationId], references: [id], onDelete: Restrict)
+  completedLocation Location? @relation("TaskCompleted", fields: [completedLocationId], references: [id], onDelete: Restrict)
+  completedBy       User?     @relation("TaskCompletedBy", fields: [completedById], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, type, status])
+  @@map("tasks")
 }

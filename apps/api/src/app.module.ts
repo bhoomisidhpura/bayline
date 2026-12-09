@@ -6,6 +6,7 @@ import { InventoryModule } from './inventory/inventory.module.js';
 import { ItemsModule } from './items/items.module.js';
 import { LocationsModule } from './locations/locations.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { PutawayModule } from './putaway/putaway.module.js';
 import { ReceivingModule } from './receiving/receiving.module.js';
 
 @Module({
@@ -20,6 +21,7 @@ import { ReceivingModule } from './receiving/receiving.module.js';
     ItemsModule,
     InventoryModule,
     ReceivingModule,
+    PutawayModule,
   ],
   controllers: [HealthController],
 })
