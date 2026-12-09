@@ -17,6 +17,7 @@ export const statusBadge: Record<InvStatus, string> = {
 
 export const movementLabels: Record<string, string> = {
   ADJUSTMENT: 'Adjustment',
+  RECEIPT: 'Receipt',
   MOVE: 'Move',
   STATUS_CHANGE: 'Status change',
 };
@@ -41,6 +42,7 @@ export type MovementRow = {
   toStatus: InvStatus | null;
   reasonCode: string | null;
   note: string | null;
+  reference: string | null;
   createdAt: string;
   item: { sku: string; name: string };
   fromLocation: { code: string } | null;

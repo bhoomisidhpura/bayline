@@ -10,9 +10,9 @@ export type PageQuery = {
   pageSize?: string;
 };
 
-type Leg = { locationId: string; status: InventoryStatus };
+export type Leg = { locationId: string; status: InventoryStatus };
 
-type PostInput = {
+export type PostInput = {
   tenantId: string;
   userId: string;
   type: MovementType;
@@ -23,6 +23,7 @@ type PostInput = {
   to?: Leg;
   reasonCode?: string;
   note?: string | null;
+  reference?: string | null;
 };
 
 type Op = { kind: 'take' | 'put'; leg: Leg; key: string };
@@ -81,7 +82,7 @@ export class InventoryService {
 
   // ---------- the one place stock changes ----------
 
-  private async post(tx: Prisma.TransactionClient, m: PostInput) {
+  async post(tx: Prisma.TransactionClient, m: PostInput) {
     const ops: Op[] = [];
     if (m.from) {
       ops.push({ kind: 'take', leg: m.from, key: stockKey(m.from.locationId, m.itemId, m.lot, m.from.status) });
@@ -132,6 +133,7 @@ export class InventoryService {
         toStatus: m.to?.status,
         reasonCode: m.reasonCode,
         note: m.note,
+        reference: m.reference,
         userId: m.userId,
       },
       select: { id: true, type: true, quantity: true, createdAt: true },
@@ -279,6 +281,7 @@ export class InventoryService {
           toStatus: true,
           reasonCode: true,
           note: true,
+          reference: true,
           createdAt: true,
           item: { select: { sku: true, name: true } },
           fromLocation: { select: { code: true } },

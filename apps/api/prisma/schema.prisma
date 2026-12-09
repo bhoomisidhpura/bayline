@@ -43,6 +43,8 @@ model Tenant {
   reasonCodes        ReasonCode[]
   inventoryBalances  InventoryBalance[]
   inventoryMovements InventoryMovement[]
+  suppliers          Supplier[]
+  purchaseOrders     PurchaseOrder[]
 
   @@map("tenants")
 }
@@ -193,6 +195,7 @@ model Item {
   barcodes           ItemBarcode[]
   inventoryBalances  InventoryBalance[]
   inventoryMovements InventoryMovement[]
+  purchaseOrderLines PurchaseOrderLine[]
 
   @@unique([tenantId, sku])
   @@index([tenantId])
@@ -237,6 +240,7 @@ enum MovementType {
   ADJUSTMENT
   MOVE
   STATUS_CHANGE
+  RECEIPT
 }
 
 model ReasonCode {
@@ -288,6 +292,7 @@ model InventoryMovement {
   reasonCode     String?          @map("reason_code")
   note           String?
   userId         String           @map("user_id") @db.Uuid
+  reference      String?
   createdAt      DateTime         @default(now()) @map("created_at")
 
   tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
@@ -299,4 +304,59 @@ model InventoryMovement {
   @@index([tenantId, itemId])
   @@index([tenantId, createdAt])
   @@map("inventory_movements")
+}
+
+enum PoStatus {
+  OPEN
+  PARTIAL
+  RECEIVED
+  CANCELLED
+}
+
+model Supplier {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  code      String
+  name      String
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  purchaseOrders PurchaseOrder[]
+
+  @@unique([tenantId, code])
+  @@map("suppliers")
+}
+
+model PurchaseOrder {
+  id           String    @id @default(uuid()) @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  number       String
+  supplierId   String    @map("supplier_id") @db.Uuid
+  status       PoStatus  @default(OPEN)
+  expectedDate DateTime? @map("expected_date") @db.Date
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  tenant   Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  supplier Supplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  lines    PurchaseOrderLine[]
+
+  @@unique([tenantId, number])
+  @@index([tenantId, status])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderLine {
+  id              String @id @default(uuid()) @db.Uuid
+  purchaseOrderId String @map("purchase_order_id") @db.Uuid
+  itemId          String @map("item_id") @db.Uuid
+  orderedQty      Int    @map("ordered_qty")
+  receivedQty     Int    @default(0) @map("received_qty")
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  item          Item          @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@unique([purchaseOrderId, itemId])
+  @@map("purchase_order_lines")
 }

@@ -14,7 +14,7 @@
     "dev:api": "pnpm --filter api start:dev",
     "prisma:generate": "pnpm --filter api exec dotenv -e ../../.env -- prisma generate",
     "db:migrate": "pnpm --filter api exec dotenv -e ../../.env -- prisma migrate dev",
-    "db:seed": "pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-auth.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-items.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-inventory.ts",
+    "db:seed": "pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-auth.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-items.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-inventory.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-receiving.ts",
     "db:studio": "pnpm --filter api exec dotenv -e ../../.env -- prisma studio",
     "dev:web": "pnpm --filter web dev"
   },

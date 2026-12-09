@@ -267,7 +267,7 @@ export function Inventory() {
                     <td className="num">{m.quantity.toLocaleString()}</td>
                     <td>{where(m.fromLocation?.code, m.fromStatus)}</td>
                     <td>{where(m.toLocation?.code, m.toStatus)}</td>
-                    <td>{m.reasonCode ?? '—'}</td>
+                    <td>{m.reasonCode ?? m.reference ?? '—'}</td>
                     <td>
                       {m.user.firstName} {m.user.lastName}
                     </td>

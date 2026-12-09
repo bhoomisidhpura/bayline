@@ -655,3 +655,29 @@ textarea.field {
 .door-warn { border-left-color: var(--warning); }
 
 @media (max-width: 900px) { .split, .split-wide { grid-template-columns: 1fr; } }
+
+/* Receiving */
+.receive-row {
+  display: grid;
+  grid-template-columns: 1fr 140px 150px;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.receive-head {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.qty-cell {
+  display: flex;
+  gap: 4px;
+}
+
+.qty-cell .field {
+  min-width: 0;
+  width: 100%;
+}
