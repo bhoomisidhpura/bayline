@@ -49,6 +49,7 @@ model Tenant {
   customers          Customer[]
   salesOrders        SalesOrder[]
   allocations        Allocation[]
+  cartons            Carton[]
 
   @@map("tenants")
 }
@@ -68,6 +69,7 @@ model User {
   roles              UserRole[]
   inventoryMovements InventoryMovement[]
   tasksCompleted     Task[]              @relation("TaskCompletedBy")
+  cartons            Carton[]
 
   @@unique([tenantId, email])
   @@index([tenantId])
@@ -459,6 +461,7 @@ model SalesOrder {
   customer Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
   lines    SalesOrderLine[]
   tasks    Task[]
+  cartons  Carton[]
 
   @@unique([tenantId, number])
   @@index([tenantId, status])
@@ -476,6 +479,8 @@ model SalesOrderLine {
   item        Item         @relation(fields: [itemId], references: [id], onDelete: Restrict)
   allocations Allocation[]
   tasks       Task[]
+  packedQty   Int          @default(0) @map("packed_qty")
+  cartonLines CartonLine[]
 
   @@unique([salesOrderId, itemId])
   @@map("sales_order_lines")
@@ -496,4 +501,36 @@ model Allocation {
   @@unique([orderLineId, balanceId])
   @@index([balanceId])
   @@map("allocations")
+}
+
+model Carton {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  salesOrderId String   @map("sales_order_id") @db.Uuid
+  number       Int
+  weightKg     Decimal  @map("weight_kg") @db.Decimal(10, 3)
+  packedById   String   @map("packed_by_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  tenant     Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  salesOrder SalesOrder   @relation(fields: [salesOrderId], references: [id], onDelete: Restrict)
+  packedBy   User         @relation(fields: [packedById], references: [id], onDelete: Restrict)
+  lines      CartonLine[]
+
+  @@unique([salesOrderId, number])
+  @@index([tenantId, createdAt])
+  @@map("cartons")
+}
+
+model CartonLine {
+  id          String @id @default(uuid()) @db.Uuid
+  cartonId    String @map("carton_id") @db.Uuid
+  orderLineId String @map("order_line_id") @db.Uuid
+  quantity    Int
+
+  carton    Carton         @relation(fields: [cartonId], references: [id], onDelete: Cascade)
+  orderLine SalesOrderLine @relation(fields: [orderLineId], references: [id], onDelete: Restrict)
+
+  @@unique([cartonId, orderLineId])
+  @@map("carton_lines")
 }
