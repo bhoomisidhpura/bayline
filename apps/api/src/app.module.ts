@@ -11,6 +11,7 @@ import { PickingModule } from './picking/picking.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { PutawayModule } from './putaway/putaway.module.js';
 import { ReceivingModule } from './receiving/receiving.module.js';
+import { ShippingModule } from './shipping/shipping.module.js';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { ReceivingModule } from './receiving/receiving.module.js';
     OrdersModule,
     PickingModule,
     PackingModule,
+    ShippingModule,
   ],
   controllers: [HealthController],
 })

@@ -261,14 +261,21 @@ export class PackingService {
 
     try {
       return await this.prisma.$transaction(async (tx) => {
-        const locked = await tx.$queryRaw<{ status: string }[]>`
-          SELECT status::text AS status FROM sales_orders
+        const locked = await tx.$queryRaw<{ status: string; shipment_id: string | null }[]>`
+          SELECT status::text AS status, shipment_id::text AS shipment_id FROM sales_orders
           WHERE id = ${peek.salesOrderId}::uuid FOR UPDATE`;
         const editable: string[] = [OrderStatus.PICKED, OrderStatus.PACKED];
         if (locked.length === 0 || !editable.includes(locked[0].status)) {
           throw new ConflictException({
             message: 'Wrong status',
             errors: { carton: ['This order has already moved on, so its cartons cannot be removed'] },
+          });
+        }
+
+        if (locked[0].shipment_id) {
+          throw new ConflictException({
+            message: 'On a shipment',
+            errors: { carton: ['This order is on a shipment. Remove it from the shipment first.'] },
           });
         }
 

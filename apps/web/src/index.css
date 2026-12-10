@@ -833,3 +833,74 @@ textarea.field {
     grid-template-columns: 1fr;
   }
 }
+
+/* Shipping */
+.door.clickable {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--espresso);
+  cursor: pointer;
+}
+
+.door.clickable:hover {
+  border-color: var(--blue);
+}
+
+.door.selected {
+  box-shadow: 0 0 0 3px rgba(142, 197, 255, 0.45);
+}
+
+.workspace {
+  margin: 16px 0 8px;
+  padding: 16px;
+  background: rgba(59, 36, 24, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.order-block {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.carton-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--cream);
+  color: var(--espresso);
+  font: inherit;
+  cursor: pointer;
+}
+
+.carton-chip:hover:not(:disabled) {
+  border-color: var(--blue);
+}
+
+.carton-chip.loaded {
+  background: var(--blue);
+  border-color: var(--blue);
+  font-weight: 600;
+}
+
+.carton-chip:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.ready-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.row-click {
+  cursor: pointer;
+}

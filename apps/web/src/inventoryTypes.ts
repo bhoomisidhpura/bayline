@@ -18,6 +18,7 @@ export const statusBadge: Record<InvStatus, string> = {
 export const movementLabels: Record<string, string> = {
   ADJUSTMENT: 'Adjustment',
   RECEIPT: 'Receipt',
+  SHIPMENT: 'Shipment',
   MOVE: 'Move',
   STATUS_CHANGE: 'Status change',
 };

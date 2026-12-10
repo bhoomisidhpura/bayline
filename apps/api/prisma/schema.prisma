@@ -50,6 +50,8 @@ model Tenant {
   salesOrders        SalesOrder[]
   allocations        Allocation[]
   cartons            Carton[]
+  carriers           Carrier[]
+  shipments          Shipment[]
 
   @@map("tenants")
 }
@@ -70,6 +72,7 @@ model User {
   inventoryMovements InventoryMovement[]
   tasksCompleted     Task[]              @relation("TaskCompletedBy")
   cartons            Carton[]
+  shipmentsShipped   Shipment[]          @relation("ShipmentShippedBy")
 
   @@unique([tenantId, email])
   @@index([tenantId])
@@ -176,6 +179,7 @@ model Location {
   tasksFrom         Task[]              @relation("TaskFrom")
   tasksSuggested    Task[]              @relation("TaskSuggested")
   tasksCompleted    Task[]              @relation("TaskCompleted")
+  shipments         Shipment[]
 
   @@unique([warehouseId, code])
   @@index([tenantId])
@@ -253,6 +257,7 @@ enum MovementType {
   MOVE
   STATUS_CHANGE
   RECEIPT
+  SHIPMENT
 }
 
 model ReasonCode {
@@ -457,14 +462,17 @@ model SalesOrder {
   createdAt  DateTime    @default(now()) @map("created_at")
   updatedAt  DateTime    @updatedAt @map("updated_at")
 
-  tenant   Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  customer Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  lines    SalesOrderLine[]
-  tasks    Task[]
-  cartons  Carton[]
+  tenant     Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer   Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  lines      SalesOrderLine[]
+  tasks      Task[]
+  cartons    Carton[]
+  shipmentId String?          @map("shipment_id") @db.Uuid
+  shipment   Shipment?        @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
 
   @@unique([tenantId, number])
   @@index([tenantId, status])
+  @@index([shipmentId])
   @@map("sales_orders")
 }
 
@@ -516,6 +524,7 @@ model Carton {
   salesOrder SalesOrder   @relation(fields: [salesOrderId], references: [id], onDelete: Restrict)
   packedBy   User         @relation(fields: [packedById], references: [id], onDelete: Restrict)
   lines      CartonLine[]
+  loadedAt   DateTime?    @map("loaded_at")
 
   @@unique([salesOrderId, number])
   @@index([tenantId, createdAt])
@@ -533,4 +542,48 @@ model CartonLine {
 
   @@unique([cartonId, orderLineId])
   @@map("carton_lines")
+}
+
+enum ShipmentStatus {
+  OPEN
+  SHIPPED
+  CANCELLED
+}
+
+model Carrier {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  code      String
+  name      String
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  shipments Shipment[]
+
+  @@unique([tenantId, code])
+  @@map("carriers")
+}
+
+model Shipment {
+  id          String         @id @default(uuid()) @db.Uuid
+  tenantId    String         @map("tenant_id") @db.Uuid
+  number      String
+  carrierId   String         @map("carrier_id") @db.Uuid
+  dockId      String         @map("dock_id") @db.Uuid
+  status      ShipmentStatus @default(OPEN)
+  trackingRef String?        @map("tracking_ref")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  shippedAt   DateTime?      @map("shipped_at")
+  shippedById String?        @map("shipped_by_id") @db.Uuid
+
+  tenant    Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  carrier   Carrier      @relation(fields: [carrierId], references: [id], onDelete: Restrict)
+  dock      Location     @relation(fields: [dockId], references: [id], onDelete: Restrict)
+  shippedBy User?        @relation("ShipmentShippedBy", fields: [shippedById], references: [id], onDelete: Restrict)
+  orders    SalesOrder[]
+
+  @@unique([tenantId, number])
+  @@index([tenantId, status])
+  @@map("shipments")
 }

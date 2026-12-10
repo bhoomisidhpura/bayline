@@ -225,15 +225,15 @@ export function Orders() {
                 <div style={{ marginTop: 14 }}>{noticeEl}</div>
 
                 <div className="muted" style={{ margin: '6px 0' }}>
-                  {allocated} of {ordered} units reserved
+                  {shown.status === 'SHIPPED' ? 'All ' + ordered + ' units shipped' : allocated + ' of ' + ordered + ' units reserved'}
                 </div>
-                <Progress value={allocated} max={ordered} />
+                <Progress value={shown.status === 'SHIPPED' ? ordered : allocated} max={ordered} />
 
                 <table className="data-table" style={{ marginTop: 14 }}>
                   <thead>
                     <tr>
                       <th>Item</th>
-                      <th className="num">Reserved</th>
+                      <th className="num">{shown.status === 'SHIPPED' ? 'Shipped' : 'Reserved'}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -254,8 +254,8 @@ export function Orders() {
                           )}
                         </td>
                         <td className="num" style={{ width: 130 }}>
-                          {l.allocatedQty} / {l.orderedQty}
-                          <Progress value={l.allocatedQty} max={l.orderedQty} />
+                          {shown.status === 'SHIPPED' ? l.orderedQty : l.allocatedQty} / {l.orderedQty}
+                          <Progress value={shown.status === 'SHIPPED' ? l.orderedQty : l.allocatedQty} max={l.orderedQty} />
                         </td>
                       </tr>
                     ))}
