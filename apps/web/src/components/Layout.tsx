@@ -4,7 +4,7 @@ import { useAuth } from '../auth/context';
 import { navGroups } from '../nav';
 
 export function Layout() {
-  const { user, logout } = useAuth();
+  const { user, logout, can } = useAuth();
   const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`.toUpperCase();
 
   return (
@@ -15,22 +15,26 @@ export function Layout() {
           <span className="brand-name">Bayline</span>
         </div>
         <nav>
-          {navGroups.map((group) => (
-            <div key={group.label}>
-              <div className="nav-group-label">{group.label}</div>
-              {group.items.map((item) => (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  end={item.path === '/'}
-                  className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}
-                >
-                  <item.icon size={16} />
-                  <span>{item.label}</span>
-                </NavLink>
-              ))}
-            </div>
-          ))}
+          {navGroups.map((group) => {
+            const visible = group.items.filter((i) => !i.permission || can(i.permission));
+            if (visible.length === 0) return null;
+            return (
+              <div key={group.label}>
+                <div className="nav-group-label">{group.label}</div>
+                {visible.map((item) => (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    end={item.path === '/'}
+                    className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}
+                  >
+                    <item.icon size={16} />
+                    <span>{item.label}</span>
+                  </NavLink>
+                ))}
+              </div>
+            );
+          })}
         </nav>
       </aside>
 

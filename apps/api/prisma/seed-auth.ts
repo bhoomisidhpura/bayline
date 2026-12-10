@@ -17,6 +17,8 @@ const rolePermissions: Record<string, string[]> = {
     'items:write',
     'receiving:read',
     'receiving:receive',
+    'partners:read',
+    'partners:write',
   ],
   Operator: [
     'tasks:execute',
@@ -25,8 +27,16 @@ const rolePermissions: Record<string, string[]> = {
     'items:read',
     'receiving:read',
     'receiving:receive',
+    'partners:read',
   ],
-  Viewer: ['inventory:read', 'orders:read', 'locations:read', 'items:read', 'receiving:read'],
+  Viewer: [
+    'inventory:read',
+    'orders:read',
+    'locations:read',
+    'items:read',
+    'receiving:read',
+    'partners:read',
+  ],
 };
 
 const users = [

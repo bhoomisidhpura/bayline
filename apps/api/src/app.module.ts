@@ -9,11 +9,14 @@ import { ItemsModule } from './items/items.module.js';
 import { LocationsModule } from './locations/locations.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { PackingModule } from './packing/packing.module.js';
+import { PartnersModule } from './partners/partners.module.js';
 import { PickingModule } from './picking/picking.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { PutawayModule } from './putaway/putaway.module.js';
+import { ReasonsModule } from './reasons/reasons.module.js';
 import { ReceivingModule } from './receiving/receiving.module.js';
 import { ShippingModule } from './shipping/shipping.module.js';
+import { UsersModule } from './users/users.module.js';
 
 @Module({
   imports: [
@@ -34,6 +37,9 @@ import { ShippingModule } from './shipping/shipping.module.js';
     ShippingModule,
     DashboardModule,
     CountsModule,
+    PartnersModule,
+    ReasonsModule,
+    UsersModule,
   ],
   controllers: [HealthController],
 })
