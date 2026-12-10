@@ -1,21 +1,33 @@
 import { Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth/context';
 import { Layout } from './components/Layout';
+import { ComingSoon } from './pages/ComingSoon';
+import { CycleCounts } from './pages/CycleCounts';
 import { Dashboard } from './pages/Dashboard';
 import { Inventory } from './pages/Inventory';
 import { Items } from './pages/Items';
 import { Locations } from './pages/Locations';
-import { Receiving } from './pages/Receiving';
-import { Putaway } from './pages/Putaway';
-import { Orders } from './pages/Orders';
-import { Picking } from './pages/Picking';
-import { Packing } from './pages/Packing';
-import { Shipping } from './pages/Shipping';
 import { Login } from './pages/Login';
-import { ComingSoon } from './pages/ComingSoon';
+import { Orders } from './pages/Orders';
+import { Packing } from './pages/Packing';
+import { Picking } from './pages/Picking';
+import { Putaway } from './pages/Putaway';
+import { Receiving } from './pages/Receiving';
+import { Shipping } from './pages/Shipping';
 import { navGroups } from './nav';
 
-const built = ['/', '/inventory', '/config/warehouse', '/config/items', '/receiving', '/putaway', '/orders', '/picking', '/packing', '/shipping'];
+const screens: { path: string; element: JSX.Element }[] = [
+  { path: '/inventory', element: <Inventory /> },
+  { path: '/receiving', element: <Receiving /> },
+  { path: '/putaway', element: <Putaway /> },
+  { path: '/orders', element: <Orders /> },
+  { path: '/picking', element: <Picking /> },
+  { path: '/packing', element: <Packing /> },
+  { path: '/shipping', element: <Shipping /> },
+  { path: '/cycle-counts', element: <CycleCounts /> },
+  { path: '/config/warehouse', element: <Locations /> },
+  { path: '/config/items', element: <Items /> },
+];
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -23,22 +35,17 @@ export default function App() {
   if (loading) return <div className="boot">Loading…</div>;
   if (!user) return <Login />;
 
-  const items = navGroups.flatMap((g) => g.items).filter((i) => !built.includes(i.path));
+  const built = new Set(['/', ...screens.map((s) => s.path)]);
+  const upcoming = navGroups.flatMap((g) => g.items).filter((i) => !built.has(i.path));
 
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
-        <Route path="/inventory" element={<Inventory />} />
-        <Route path="/config/warehouse" element={<Locations />} />
-        <Route path="/config/items" element={<Items />} />
-        <Route path="/receiving" element={<Receiving />} />
-        <Route path="/putaway" element={<Putaway />} />
-        <Route path="/orders" element={<Orders />} />
-        <Route path="/picking" element={<Picking />} />
-        <Route path="/packing" element={<Packing />} />
-        <Route path="/shipping" element={<Shipping />} />
-        {items.map((i) => (
+        {screens.map((s) => (
+          <Route key={s.path} path={s.path} element={s.element} />
+        ))}
+        {upcoming.map((i) => (
           <Route key={i.path} path={i.path} element={<ComingSoon title={i.label} />} />
         ))}
       </Route>

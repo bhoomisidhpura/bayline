@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module.js';
+import { CountsModule } from './counts/counts.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { HealthController } from './health/health.controller.js';
 import { InventoryModule } from './inventory/inventory.module.js';
@@ -32,6 +33,7 @@ import { ShippingModule } from './shipping/shipping.module.js';
     PackingModule,
     ShippingModule,
     DashboardModule,
+    CountsModule,
   ],
   controllers: [HealthController],
 })

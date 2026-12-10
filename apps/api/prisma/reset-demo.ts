@@ -14,6 +14,9 @@ const TABLES = [
   'shipments',
   'purchase_order_lines',
   'purchase_orders',
+  'cycle_count_lines',
+  'cycle_count_locations',
+  'cycle_counts',
   'inventory_movements',
   'inventory_balances',
 ];
