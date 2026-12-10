@@ -16,7 +16,10 @@
     "db:migrate": "pnpm --filter api exec dotenv -e ../../.env -- prisma migrate dev",
     "db:seed": "pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-auth.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-items.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-inventory.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-receiving.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-orders.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-shipping.ts",
     "db:studio": "pnpm --filter api exec dotenv -e ../../.env -- prisma studio",
-    "dev:web": "pnpm --filter web dev"
+    "dev:web": "pnpm --filter web dev",
+    "demo:reset": "pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/reset-demo.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-receiving.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-orders.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-demo-stock.ts",
+    "demo:scenario": "node scripts/demo-scenario.mjs",
+    "demo:check": "node scripts/check-dashboard.mjs"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
