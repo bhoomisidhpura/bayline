@@ -2,7 +2,7 @@
 
 An open-source warehouse management system: receive, put away, allocate, pick, pack, ship and count, with an inventory ledger you can audit.
 
-![CI](https://github.com/YOUR-USER/bayline/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/bhoomisidhpura/bayline/actions/workflows/ci.yml/badge.svg)
 ![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)
 
 > **Status: early development (pre-1.0).** The core flow works end to end and is covered by concurrency tests, but Bayline is not hardened for production use yet. See [Known limitations](#known-limitations).
@@ -28,7 +28,7 @@ Four built-in roles control who sees and does what: Admin, Supervisor, Operator 
 
 You need **Node 22+**, **pnpm** (`corepack enable` sets it up) and **Docker**. On Windows, use WSL 2.
 
-    git clone https://github.com/YOUR-USER/bayline.git
+    git clone https://github.com/bhoomisidhpura/bayline.git
     cd bayline
     pnpm bootstrap
     pnpm dev
