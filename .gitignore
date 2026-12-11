@@ -21,4 +21,5 @@ build/
 !.vscode/extensions.json
 
 # test output
-coverage/
+coverage/api.log
+*.tsbuildinfo

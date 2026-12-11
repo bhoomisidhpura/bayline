@@ -19,7 +19,14 @@
     "dev:web": "pnpm --filter web dev",
     "demo:reset": "pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/reset-demo.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-receiving.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-orders.ts && pnpm --filter api exec dotenv -e ../../.env -- tsx prisma/seed-demo-stock.ts",
     "demo:scenario": "node scripts/demo-scenario.mjs",
-    "demo:check": "node scripts/check-dashboard.mjs"
+    "demo:check": "node scripts/check-dashboard.mjs",
+    "bootstrap": "node scripts/bootstrap.mjs",
+    "dev": "pnpm --parallel --filter api --filter web run dev",
+    "build": "pnpm -r --if-present run build",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "node scripts/test-all.mjs",
+    "test:all": "node scripts/test-all.mjs",
+    "db:deploy": "pnpm --filter api exec dotenv -e ../../.env -- prisma migrate deploy"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -28,5 +35,6 @@
       "prisma",
       "esbuild"
     ]
-  }
+  },
+  "packageManager": "pnpm@10.34.9"
 }

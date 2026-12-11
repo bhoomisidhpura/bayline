@@ -51,6 +51,13 @@ async function main() {
   await prisma.$executeRawUnsafe(
     `TRUNCATE TABLE ${TABLES.map((t) => `"${t}"`).join(', ')} RESTART IDENTITY CASCADE`,
   );
+  // Leftovers from the test suite (every test record is named ZZ... or zzt....).
+  await prisma.user.deleteMany({ where: { email: { startsWith: 'zzt.' } } });
+  await prisma.supplier.deleteMany({ where: { code: { startsWith: 'ZZ' } } });
+  await prisma.customer.deleteMany({ where: { code: { startsWith: 'ZZ' } } });
+  await prisma.carrier.deleteMany({ where: { code: { startsWith: 'ZZ' } } });
+  await prisma.reasonCode.deleteMany({ where: { code: { startsWith: 'ZZ' } } });
+
   console.log('Cleared all transactional data.');
 }
 

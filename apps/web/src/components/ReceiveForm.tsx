@@ -50,7 +50,7 @@ export function ReceiveForm({ po, onClose, onSaved }: Props) {
   }, []);
 
   const setRow = (id: string, patch: Partial<Row>) =>
-    setRows((r) => ({ ...r, [id]: { qty: '', lot: '', ...r[id], ...patch } }));
+    setRows((r) => ({ ...r, [id]: { ...(r[id] ?? { qty: '', lot: '' }), ...patch } }));
 
   async function submit(e: FormEvent) {
     e.preventDefault();

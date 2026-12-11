@@ -19,7 +19,9 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
-    "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "dev": "pnpm run start:dev"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
@@ -54,8 +56,5 @@
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
     "vitest": "^4.1.2"
-  },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts && tsx prisma/seed-auth.ts"
   }
 }
