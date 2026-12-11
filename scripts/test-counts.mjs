@@ -68,6 +68,7 @@ async function fillCounts(id, overrides = {}) {
   const d = await detail(id);
   const lines = [];
   for (const l of d.lines) {
+    if (l.isExtra) continue; // found stock keeps the quantity that was entered
     const q = overrides[l.id] ?? (await qty(l.item.sku, l.lot, l.status));
     lines.push({ lineId: l.id, quantity: q });
   }
@@ -82,6 +83,7 @@ for (const c of active) {
 }
 await setStock('WIDGET-002', 40);
 await setStock('MUG-WHT', 0);
+await setStock('BOLT-M8-50', 12); // a second line, so the "uncounted lines" check really runs
 
 // ---------- creating ----------
 let r = await A('POST', '/counts', { locationCodes: ['b-03-1'], note: 'Test count' });
