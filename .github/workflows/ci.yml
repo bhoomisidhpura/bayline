@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Type-check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Create a throwaway .env
+        run: cp .env.example .env
+      - name: Generate the Prisma client
+        run: pnpm prisma:generate
+      - name: Type-check
+        run: pnpm typecheck
+      - name: Build
+        run: pnpm build
+
+  integration:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: bayline
+          POSTGRES_PASSWORD: bayline_ci_password
+          POSTGRES_DB: bayline
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bayline -d bayline"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SEED_ADMIN_PASSWORD: Bayline-Dev-123
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Create the .env file
+        run: |
+          cat > .env << EOF
+          DATABASE_URL=postgresql://bayline:bayline_ci_password@localhost:5432/bayline?schema=public
+          API_PORT=4000
+          DEFAULT_TENANT_SLUG=demo
+          JWT_SECRET=$(openssl rand -hex 32)
+          SEED_ADMIN_PASSWORD=Bayline-Dev-123
+          EOF
+      - name: Prepare the database
+        run: |
+          pnpm prisma:generate
+          pnpm db:deploy
+          pnpm db:seed
+      - name: Start the API and run every end-to-end check
+        run: |
+          pnpm --filter api start > api.log 2>&1 &
+          node scripts/wait-for-api.mjs
+          pnpm test:all
+      - name: Show the API log if something failed
+        if: failure()
+        run: tail -n 200 api.log
